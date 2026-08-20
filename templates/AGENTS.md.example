@@ -1,0 +1,66 @@
+# Playwright Testing Conventions
+
+These are standing rules for any AI agent generating or modifying tests in
+this repo. Reference this file (`@AGENTS.md`) whenever asking Claude to
+write or update tests, and it's what the `qa-pipeline` skill reads to
+adapt itself to this project.
+
+## Stack
+- Language: TypeScript
+- Test runner: `@playwright/test`
+- App base URL (dev): http://localhost:3000
+<!-- ^ Required line, exact label. The qa-pipeline skill greps for
+     "App base URL (dev):" to know what to curl and where to point
+     Playwright MCP — update the URL, don't rename the label. -->
+
+## MCP Usage
+- Use the Playwright MCP server for any UI/browser exploration and test
+  generation — never guess at selectors from reading component code alone.
+- Prefer ARIA-role-based locators from accessibility snapshots:
+  `getByRole`, `getByLabel`, `getByText`, `getByTestId`.
+- Avoid brittle CSS selectors (e.g. `.btn-primary`) unless no ARIA role
+  is available.
+
+## Folder Structure
+```
+tests/
+  docs/                  <- human-authored QA plan (source of truth)
+    test-strategy.md      <- scope, risk areas, test types
+    test-cases.md          <- numbered TC-### cases automation traces back to
+  e2e/                  <- UI / browser automation tests
+    pages/               <- Page Object Model classes
+    fixtures/            <- shared setup (auth, seed data)
+    *.spec.ts
+  api/                   <- API tests (no browser)
+    *.spec.ts
+playwright.config.ts
+```
+
+## Page Object Model
+- Every distinct page/view gets a class in `tests/e2e/pages/`.
+- Page classes expose methods for user actions (e.g. `login()`,
+  `addToCart()`), not raw locators — tests should read like user behavior,
+  not DOM manipulation.
+
+## Naming
+- Test files: `<feature>.spec.ts`
+- Test titles describe user-observable behavior, e.g.
+  `"shows an error when password is too short"`, not
+  `"test password validation"`.
+
+## Assertions
+- Use Playwright's web-first (auto-retrying) assertions:
+  `expect(locator).toBeVisible()`, etc.
+- Never use hard-coded waits (`page.waitForTimeout`). Wait for a specific
+  state, response, or element instead.
+- API tests use the `request` fixture — no browser context needed.
+
+## Auth / Setup
+- If a flow requires login, use a `storageState` fixture set up once
+  (`auth.setup.ts`) and reused across tests — don't log in inside every
+  individual test.
+
+## Traceability
+- Every generated test includes a comment referencing the test case ID
+  it covers, e.g. `// Covers TC-014`, so it's traceable back to
+  `tests/docs/test-cases.md`.

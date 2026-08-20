@@ -1,0 +1,12 @@
+{
+  "name": "qa-toolkit-skills-marketplace",
+  "description": "Personal marketplace hosting QA-related Claude Code plugins, starting with qa-pipeline.",
+  "owner": { "name": "Ross Alejandro" },
+  "plugins": [
+    {
+      "name": "qa-pipeline",
+      "source": "./",
+      "description": "Chained QA workflow: plan, independent review, fold-back, and Playwright automation for whatever changed."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "qa-pipeline",
+  "displayName": "QA Pipeline",
+  "version": "0.1.0",
+  "description": "Chained QA workflow: update or generate a test plan, get an independent review, fold findings straight back into the plan, then generate and verify Playwright automation for whatever changed.",
+  "author": { "name": "Ross Alejandro" }
+}
