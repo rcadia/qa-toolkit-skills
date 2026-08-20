@@ -6,7 +6,7 @@
     {
       "name": "qa-pipeline",
       "source": "./",
-      "description": "Chained QA workflow: plan, independent review, fold-back, and Playwright automation for whatever changed."
+      "description": "QA toolkit: chained plan/review/fold-back/automation workflow (qa-pipeline) plus a read-only project orientation briefing for new QA engineers (qa-orientation)."
     }
   ]
 }

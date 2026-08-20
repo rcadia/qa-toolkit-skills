@@ -1,6 +1,6 @@
 ---
 name: qa-pipeline
-description: Runs the full QA pipeline as one chained flow — update or generate the test plan, get an independent adversarial review, fold the review's findings straight back into the plan (no intermediate review file), then generate and verify Playwright automation for whatever changed. Use for "run the qa pipeline", "audit the test suite", or when a new feature needs the plan/review/automation cycle.
+description: Runs the full QA pipeline as one chained flow — resolve project conventions (AGENTS.md, or bootstrapped via qa-orientation if missing), update or generate the test plan, get an independent adversarial review, fold the review's findings straight back into the plan (no intermediate review file), then generate and verify Playwright automation for whatever changed. Use for "run the qa pipeline", "audit the test suite", or when a new feature needs the plan/review/automation cycle.
 argument-hint: "[feature description, optional — omit to just audit and refresh the existing test suite]"
 arguments: [feature]
 disable-model-invocation: true
@@ -8,7 +8,15 @@ disable-model-invocation: true
 
 You are running the QA documentation-to-automation pipeline for this repo, end to end, in one pass. Narrate each stage briefly as you move through it, so the user can follow what happened and why at each step.
 
-Read `AGENTS.md` first — every stage below must respect its conventions (folder structure, selector strategy, naming, assertions).
+## Stage 0 — Resolve conventions
+
+Every stage below must respect the project's conventions (folder structure, selector strategy, naming, assertions, base URL). Resolve them in this order:
+
+1. `AGENTS.md`, if present at the repo root — read it directly, it's authoritative.
+2. Otherwise, `tests/docs/qa-orientation.md`'s structured fields block, if present — read the "Structured fields" section for the same information.
+3. Otherwise, neither exists yet: run the `qa-orientation` skill first to generate `tests/docs/qa-orientation.md` (it resolves these fields itself, falling back to sane toolkit defaults where the repo has no explicit convention), then proceed using its structured fields.
+
+Whichever source wins, keep it in mind for every later stage — in particular the "App base URL (dev)" field (Stage 3) and selector/naming/assertion conventions (Stage 3's automation).
 
 There are two modes, chosen by whether `$feature` was supplied:
 
@@ -51,9 +59,9 @@ Track every test case ID you added or materially changed in this stage — combi
 
 Only proceed if there's at least one new or materially-changed test case ID from Stages 1/2. If nothing changed, say so and stop here.
 
-Get the base URL from `AGENTS.md`'s "App base URL (dev)" line (don't hardcode a port — different projects run on different ones). Check whether it's reachable (`curl -sf`); if not, start the project's dev server in the background (check `package.json` for the right script — usually `npm run dev`, but confirm) and wait until it responds before continuing — the automation stage needs a live app to explore via the Playwright MCP tools, not just the built config.
+Get the base URL from the "App base URL (dev)" field resolved in Stage 0 (don't hardcode a port — different projects run on different ones). Check whether it's reachable (`curl -sf`); if not, start the project's dev server in the background (check `package.json` for the right script — usually `npm run dev`, but confirm) and wait until it responds before continuing — the automation stage needs a live app to explore via the Playwright MCP tools, not just the built config.
 
-Read `${CLAUDE_SKILL_DIR}/test-prompts/test-script-generation.md` and follow Step 1 (API tests, if any of the changed IDs are API-related — check first whether this app even has a backend before assuming so) and Step 2 (UI tests, via live Playwright MCP navigation — do not guess at selectors from source) for **only the test case IDs tracked above**, not the whole suite. Each generated test needs a `// Covers TC-###` comment per AGENTS.md.
+Read `${CLAUDE_SKILL_DIR}/test-prompts/test-script-generation.md` and follow Step 1 (API tests, if any of the changed IDs are API-related — check first whether this app even has a backend before assuming so) and Step 2 (UI tests, via live Playwright MCP navigation — do not guess at selectors from source) for **only the test case IDs tracked above**, not the whole suite. Each generated test needs a `// Covers TC-###` comment per the conventions resolved in Stage 0.
 
 Run the affected spec file(s) (`npx playwright test <file>`) and iterate until green before considering a test case done. Then run the full suite once to confirm nothing else regressed.
 

@@ -1,0 +1,64 @@
+---
+name: qa-orientation
+description: Gives a new QA engineer the lay of the land for an unfamiliar project — what the app is and who it's for, its tech stack, how it's tested, how it's deployed/CI'd, and what QA conventions and coverage already exist. Narrates a briefing and saves it as a snapshot to tests/docs/qa-orientation.md — the only file this skill touches. Use for "orient me on this project", "give me the lay of the land", "what is this app", or when a QA engineer is new to a repo and wants to get up to speed before touching it.
+argument-hint: ""
+disable-model-invocation: true
+---
+
+You are briefing a QA engineer who is new to this project. Explore the repo and produce a narrated briefing in chat, then save it to `tests/docs/qa-orientation.md` — that's the only file this skill touches. This is otherwise read-only reconnaissance: don't create, edit, or delete anything else.
+
+Work through these in order, skipping any section where the project genuinely has no signal (say so briefly rather than padding):
+
+## 1. What the app is
+Read the root `README.md` and skim `package.json` (name, description, main scripts) plus top-level source folders. Summarize: what does this app do, what problem does it solve, and who is it for? A sentence or two, in plain language — not a feature list.
+
+## 2. Tech stack
+From `package.json` dependencies (or the equivalent manifest — `pyproject.toml`, `go.mod`, etc.) and config files (`next.config.js`, `vite.config.ts`, framework-specific files), identify: language, framework(s), major libraries, database/backend if visible. Keep this to the stack that actually matters for testing — not every dependency.
+
+## 3. Test stack and conventions
+Read `AGENTS.md` if present (this is the QA conventions contract other skills in this toolkit, like `qa-pipeline`, rely on) — summarize base URL, folder structure, selector strategy, naming conventions. If `AGENTS.md` is missing, say so explicitly — don't treat it as blocking; the required fields still get resolved below. Also check for a test runner config (`playwright.config.ts`, `jest.config.js`, etc.) and note what commands run tests.
+
+## 4. Existing QA coverage
+If `tests/docs/test-strategy.md` and `tests/docs/test-cases.md` exist, summarize: scope/risk areas from the strategy doc, and roughly how many test cases exist and what areas they cover (skim IDs/titles, don't enumerate every one). Note any obviously stale or thin areas. If these docs don't exist yet, say coverage isn't documented yet and that `qa-pipeline` can bootstrap them.
+
+## 5. Deployment and CI/CD
+Look for `.github/workflows/*.yml`, `.gitlab-ci.yml`, `Dockerfile`, `vercel.json`, `netlify.toml`, or similar. Summarize: how does this get deployed, what runs in CI (lint/test/build steps), and whether tests are gating merges/deploys. If nothing is found, say so — don't guess.
+
+## 6. How to run it locally
+Pull the dev-server command from `AGENTS.md` ("App base URL (dev)") or `package.json` scripts, and the test-run command. Give the QA engineer the actual commands to get the app and its tests running.
+
+## Close
+End with a short "where to look next" pointer list (e.g. `AGENTS.md` for conventions, `tests/docs/test-strategy.md` for scope, `/qa-pipeline` to extend coverage) — not a restatement of everything above.
+
+## Structured fields (for other skills, not just humans)
+Before the narrative, resolve this exact block — other skills in this toolkit (`qa-pipeline` and future ones) read these fields so they never have to re-derive them, and so they work whether or not the project has `AGENTS.md`. Resolve each field in this priority order, and tag which one won:
+
+1. `AGENTS.md`, if present — authoritative, it's a human decision.
+2. Discovered directly from the repo (`package.json` scripts, config files) — a fact, not a decision.
+3. Toolkit default — only for fields that are genuinely undecidable from the repo (e.g. selector strategy, naming convention). Never present a default as if the project chose it.
+
+Required fields, using these exact labels so they stay grep-compatible with `AGENTS.md`'s format:
+
+```
+- App base URL (dev): <url>  [source: AGENTS.md | discovered | default]
+- Test runner: <e.g. @playwright/test>  [source: ...]
+- Test command: <e.g. npx playwright test>  [source: ...]
+- Folder structure: <brief, e.g. tests/e2e, tests/api, tests/docs>  [source: ...]
+- Selector strategy: <e.g. ARIA-role locators preferred>  [source: ...]
+- Naming conventions: <test file / test title convention>  [source: ...]
+```
+
+If a field truly can't be resolved even with a default (e.g. no test runner exists at all yet), write `not found` rather than omitting the line — downstream skills should be able to rely on every field being present, even if empty.
+
+## Save the snapshot
+Write the structured fields block, then the full narrative briefing (sections 1–6, in order), to `tests/docs/qa-orientation.md`, replacing any file already there wholesale — this is a point-in-time snapshot, not a hand-maintained doc, so it always fully regenerates rather than merges with what's there. At the top, include a header noting it was generated by `qa-orientation` on today's date and will be overwritten on the next run — don't hand-edit it. Create `tests/docs/` if it doesn't exist yet.
+
+## Definition of done
+The briefing is complete when all of the following hold — check them off before ending your turn:
+
+- Every section (1–6) was either answered from evidence found in the repo, or explicitly marked as missing/not applicable (never silently skipped).
+- Every claim traces to something you actually read (a file, a config, a script) — no guessing at purpose, stack, or deployment from naming conventions alone.
+- All six structured fields are present with a source tag (`AGENTS.md` / `discovered` / `default`), even if a value is `not found` — never omitted.
+- The QA engineer has concrete, copy-pasteable commands to run the app and run the tests (or an explicit statement that none could be found).
+- Any gap that blocks QA work — missing `AGENTS.md`, no test docs, no discoverable test command — is called out plainly, not buried.
+- The same briefing was written to `tests/docs/qa-orientation.md`, dated and marked as a regenerated snapshot. No other file in the repo was created, edited, or deleted.
