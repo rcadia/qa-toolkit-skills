@@ -68,7 +68,7 @@ Or for local development, from a path:
 
 ```bash
 claude plugin marketplace add /path/to/qa-toolkit-skills
-claude plugin install qa-pipeline@qa-toolkit-skills-marketplace
+claude plugin install qa-toolkit@qa-toolkit-skills-marketplace
 ```
 
 ### Prerequisites for the target project

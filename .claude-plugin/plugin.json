@@ -1,6 +1,6 @@
 {
-  "name": "qa-pipeline",
-  "displayName": "QA Pipeline",
+  "name": "qa-toolkit",
+  "displayName": "QA Toolkit",
   "version": "0.1.0",
   "description": "QA toolkit: qa-pipeline chains test planning, independent review, fold-back, and Playwright automation into one flow; qa-orientation briefs a new QA engineer on an unfamiliar project.",
   "author": { "name": "Ross Alejandro" }
