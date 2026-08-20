@@ -32,7 +32,7 @@ walks through:
 ### Install
 
 ```bash
-claude plugin install https://github.com/<you>/qa-toolkit-skills
+claude plugin install https://github.com/rcadia/qa-toolkit-skills
 ```
 
 Or for local development, from a path:
